@@ -1,4 +1,4 @@
-# RollCall
+# Table Tally
 
 A Django web app for planning board game nights. Planners schedule sessions and record scores, players join sessions and follow the leaderboard, and everyone can see who has been caught cheating.
 
