@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}{{ session.game.name }} | Table Tally{% endblock title %}
+{% block content %}
+    <div class="page-header">
+        <h1>{{ session.game.name }}</h1>
+        <div class="actions">
+            {% if user in session.attended_players.all %}
+                <form method="post" action="/sessions/{{ session.id }}/attend/" data-method="delete" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="button-secondary">Leave session</button>
+                </form>
+            {% elif session.attended_players.count >= session.game.max_players %}
+                <span class="badge">Session full</span>
+            {% else %}
+                <form method="post" action="/sessions/{{ session.id }}/attend/" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit">Join session</button>
+                </form>
+            {% endif %}
+
+            {% if user.role == 'planner' or user.role == 'admin' or user.is_superuser %}
+                <a class="button button-secondary" href="/sessions/{{ session.id }}/edit/">Edit</a>
+                {% include 'delete_form.html' with prefix="/sessions/" obj_id=session.id message="Delete this session and all of its scores?" %}
+            {% endif %}
+        </div>
+    </div>
+
+    <section class="panel">
+        <dl class="details">
+            <dt>Date</dt><dd>{{ session.date }} at {{ session.time }}</dd>
+            <dt>Location</dt><dd>{{ session.location }}</dd>
+            <dt>Game</dt><dd><a href="/games/{{ session.game.id }}/">{{ session.game.name }}</a></dd>
+            <dt>Planner</dt><dd>{{ session.planner.username|default:"-" }}</dd>
+            {% if scores %}{% if winners %}<dt>{% if winners|length > 1 %}Winners{% else %}Winner{% endif %}</dt><dd>{% for score in winners %}<a href="/users/{{ score.user.id }}/">{{ score.user.username }}</a> ({{ score.points }} points){% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% else %}<dt>Winner</dt><dd><span class="badge">Disqualified</span></dd>{% endif %}{% endif %}
+            {% if session.notes %}<dt>Notes</dt><dd>{{ session.notes }}</dd>{% endif %}
+        </dl>
+    </section>
+
+    <h2>Players ({{ session.attended_players.count }} of {{ session.game.max_players }})</h2>
+    {% if session.attended_players.all %}
+        <ul class="chips">
+            {% for player in session.attended_players.all %}
+                <li><a class="chip" href="/users/{{ player.id }}/">{{ player.username }}</a></li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="empty">Nobody has joined yet. Be the first to join.</p>
+    {% endif %}
+
+    <div class="page-header">
+        <h2>Scores</h2>
+        {% if user.role == 'planner' or user.role == 'admin' or user.is_superuser %}
+            <a class="button button-small" href="/sessions/{{ session.id }}/scores/add/">Add score</a>
+        {% endif %}
+    </div>
+
+    {% if scores %}
+        <div class="table-wrap scorepad">
+            <table>
+                <tr>
+                    <th class="num">Position</th><th>Player</th><th class="num">Points</th>
+                    <th class="num">Rounds won</th><th class="num">Cheated rounds</th><th></th>
+                </tr>
+                {% for score in scores %}
+                    <tr>
+                        <td class="num">{% if score.disqualified %}<span class="badge">Disqualified</span>{% else %}{{ score.rank }}{% endif %}</td>
+                        <td><a href="/users/{{ score.user.id }}/">{{ score.user.username }}</a></td>
+                        <td class="num">{{ score.points }}</td>
+                        <td class="num">{{ score.rounds_won }}</td>
+                        <td class="num">{{ score.cheated_rounds }}</td>
+                        <td>
+                            {% if user.role == 'planner' or user.role == 'admin' or user.is_superuser %}
+                                <a class="button button-secondary button-small" href="/sessions/{{ session.id }}/scores/{{ score.id }}/edit/">Edit</a>
+                                <form method="post" action="/sessions/{{ session.id }}/scores/{{ score.id }}/" data-method="delete" data-confirm="Delete this score?" class="inline-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="button-danger button-small">Delete</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    {% else %}
+        <p class="empty">No scores recorded for this session yet.</p>
+    {% endif %}
+{% endblock content %}

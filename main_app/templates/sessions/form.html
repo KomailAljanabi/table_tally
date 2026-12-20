@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}{% if session %}Edit session{% else %}Create session{% endif %} | Table Tally{% endblock title %}
+{% block content %}
+    <div class="page-header">
+        <h1>{% if session %}Edit session{% else %}Create session{% endif %}</h1>
+    </div>
+    <form method="post" {% if session %}action="/sessions/{{ session.id }}/" data-method="put"{% endif %} class="panel form-panel">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="actions">
+            <button type="submit">Save session</button>
+            <a href="{% if session %}/sessions/{{ session.id }}/{% else %}/sessions/{% endif %}">Cancel</a>
+        </div>
+    </form>
+{% endblock content %}
