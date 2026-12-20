@@ -12,7 +12,7 @@
                 {% for row in rankings %}
                     <tr>
                         <td><span class="rank rank-{{ row.rank }}">{{ row.rank }}</span></td>
-                        <td><a href="/users/{{ row.user.id }}/">{% include 'partials/player.html' with person=row.user %}</a></td>
+                        <td><a href="/users/{{ row.user.id }}/">{{ row.user.username }}</a></td>
                         <td class="num">{{ row.total_points }}</td>
                         <td class="num">{{ row.games_played }}</td>
                         <td class="num">{{ row.wins }}</td>

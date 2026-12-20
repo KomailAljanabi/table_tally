@@ -27,7 +27,7 @@
 
                     <span class="nav-spacer"></span>
                     <a class="nav-account" href="/user/edit/" {% if '/user/' in request.path %}aria-current="page"{% endif %}>
-                        {% include 'partials/player.html' with person=user %}
+                        {{ user.username }}
                         <span class="nav-role">{{ user.get_role_display }}</span>
                     </a>
                     <form action="/auth/logout/" method="post" class="inline-form">

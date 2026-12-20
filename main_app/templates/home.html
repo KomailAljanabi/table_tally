@@ -74,7 +74,7 @@
                     {% for row in top_players %}
                         <article class="card card-player">
                             <span class="rank rank-{{ row.rank }}">{{ row.rank }}</span>
-                            <a href="/users/{{ row.user.id }}/">{% include 'partials/player.html' with person=row.user %}</a>
+                            <a href="/users/{{ row.user.id }}/">{{ row.user.username }}</a>
                             <p class="muted">{{ row.total_points }} points from {{ row.games_played }} game{{ row.games_played|pluralize }}</p>
                         </article>
                     {% endfor %}
