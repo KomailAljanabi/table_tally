@@ -1,11 +1,11 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
+from django.utils import timezone
 
 from .models import Game, Score, Session, User
 
 
 class SignUpForm(UserCreationForm):
-    """Visitor registration. New accounts are always players (the model default)."""
 
     class Meta(UserCreationForm.Meta):
         model = User
@@ -71,7 +71,7 @@ class GameForm(forms.ModelForm):
 class SessionForm(forms.ModelForm):
     class Meta:
         model = Session
-        fields = ('game', 'date', 'time', 'location', 'notes', 'max_players')
+        fields = ('game', 'date', 'time', 'location', 'notes')
         widgets = {
             'date': forms.DateInput(attrs={'type': 'date'}),
             'time': forms.TimeInput(attrs={'type': 'time'}),
@@ -80,24 +80,29 @@ class SessionForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
         game = cleaned_data.get('game')
-        max_players = cleaned_data.get('max_players')
-        if max_players is not None and max_players < 1:
-            self.add_error('max_players', 'A session needs at least 1 player.')
-        elif game and max_players and max_players > game.max_players:
+        date = cleaned_data.get('date')
+        time = cleaned_data.get('time')
+
+        if game and self.instance.pk and self.instance.attended_players.count() > game.max_players:
             self.add_error(
-                'max_players',
-                f'{game.name} supports at most {game.max_players} players.',
+                'game',
+                f'{game.name} supports at most {game.max_players} players and this session already has more.',
             )
+
+        schedule_changed = not self.instance.pk or 'date' in self.changed_data or 'time' in self.changed_data
+        if date and schedule_changed:
+            now = timezone.localtime()
+            if date < now.date():
+                self.add_error('date', 'Sessions must be booked for today or a later date.')
+            elif date == now.date() and time and time < now.time():
+                self.add_error('time', 'That time has already passed today.')
         return cleaned_data
 
 
 class ScoreForm(forms.ModelForm):
     class Meta:
         model = Score
-        fields = ('user', 'points', 'position', 'cheated_rounds', 'cheated_players')
-        widgets = {
-            'cheated_players': forms.CheckboxSelectMultiple,
-        }
+        fields = ('user', 'points', 'rounds_won', 'cheated_rounds')
 
     def __init__(self, *args, session=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -105,7 +110,6 @@ class ScoreForm(forms.ModelForm):
         if session is not None:
             attendees = session.attended_players.all()
             self.fields['user'].queryset = attendees
-            self.fields['cheated_players'].queryset = attendees
 
     def clean_user(self):
         user = self.cleaned_data['user']
@@ -118,9 +122,3 @@ class ScoreForm(forms.ModelForm):
                     f'{user.username} already has a score in this session.'
                 )
         return user
-
-    def clean_position(self):
-        position = self.cleaned_data['position']
-        if position is not None and position < 1:
-            raise forms.ValidationError('Position starts at 1.')
-        return position
