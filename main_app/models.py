@@ -26,10 +26,10 @@ class User(AbstractUser):
 
 class Game(models.Model):
     TYPE_CHOICES = [
-        ('strategy', 'Strategy'),
-        ('party', 'Party'),
+        ('board', 'Board'),
+        ('qa', 'Qa'),
         ('card', 'Card'),
-        ('coop', 'Co-op'),
+        ('sport', 'Sport'),
     ]
 
     name = models.CharField(max_length=100)
@@ -53,7 +53,6 @@ class Session(models.Model):
     time = models.TimeField()
     location = models.CharField(max_length=100)
     notes = models.TextField(blank=True)
-    max_players = models.IntegerField()
     attended_players = models.ManyToManyField(
         User,
         related_name='attended_sessions',
@@ -67,26 +66,33 @@ class Session(models.Model):
         return f"{self.game.name} - {self.date} at {self.time}"
 
 
+MAX_CHEATED_ROUNDS = 4
+
+
 class Score(models.Model):
     session = models.ForeignKey(Session, on_delete=models.CASCADE, related_name='scores')
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='scores')
     points = models.IntegerField(default=0)
-    position = models.PositiveSmallIntegerField(null=True, blank=True)
     cheated_rounds = models.PositiveSmallIntegerField(default=0)
-    cheated_players = models.ManyToManyField(
-        User,
-        related_name='cheated_in_scores',
-        blank=True,
-    )
+    rounds_won = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
-        ordering = ['position', '-points']
+        ordering = ['-points']
         constraints = [
             models.UniqueConstraint(
                 fields=['session', 'user'],
                 name='one_score_per_user_per_session',
             ),
         ]
+
+    @property
+    def disqualified(self):
+        return self.cheated_rounds > MAX_CHEATED_ROUNDS
+
+    def save(self, *args, **kwargs):
+        if self.disqualified:
+            self.points = 0
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.user.username}: {self.points} points ({self.session})"
