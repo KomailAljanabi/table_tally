@@ -18,7 +18,25 @@ A Django web app for planning board game nights. Planners schedule sessions and 
 
 ## Screenshots
 
-Screenshots will be added here.
+### Home page
+
+![Home page](screenshots/home.png)
+
+### Dashboard
+
+![Dashboard](screenshots/dashboard.png)
+
+### Create session
+
+![Create session](screenshots/create-session.png)
+
+### Games
+
+![Games](screenshots/games.png)
+
+### Session details, with winner and scores
+
+![Session details](screenshots/session-details.png)
 
 ## Roles
 
