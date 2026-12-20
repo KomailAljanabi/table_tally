@@ -1,3 +1,5 @@
 __pycache__/
-migrations
 .env
+.env.local
+staticfiles/
+.vercel

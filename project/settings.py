@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 from dotenv import load_dotenv
 
@@ -8,9 +9,11 @@ load_dotenv(BASE_DIR / '.env')
 
 SECRET_KEY = os.environ['SECRET_KEY']
 
-DEBUG = True
+DEBUG = os.getenv('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.vercel.app']
+
+CSRF_TRUSTED_ORIGINS = ['https://*.vercel.app']
 
 INSTALLED_APPS = [
     'django.contrib.auth',
@@ -61,6 +64,19 @@ DATABASES = {
     }
 }
 
+if os.getenv('DATABASE_URL'):
+    url = urlparse(os.environ['DATABASE_URL'])
+    DATABASES['default'] = {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': url.path.lstrip('/'),
+        'USER': unquote(url.username),
+        'PASSWORD': unquote(url.password),
+        'HOST': url.hostname,
+        'PORT': url.port or 5432,
+        'OPTIONS': {'sslmode': 'require'},
+        'DISABLE_SERVER_SIDE_CURSORS': True,
+    }
+
 AUTH_USER_MODEL = 'main_app.User'
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -79,3 +95,4 @@ TIME_ZONE = 'Asia/Bahrain'
 USE_TZ = True
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'

@@ -217,6 +217,21 @@ The login, logout and password change pages come from Django's built-in auth vie
 
    A superuser is treated as an admin, so log in with it and use the Users page to add planners and players.
 
+## Deploying to Vercel
+
+1. Commit the `main_app/migrations` folder and push the project to GitHub.
+2. Create a hosted PostgreSQL database, for example on Supabase (use its transaction pooler connection string) or Neon.
+3. Import the repository in Vercel. It detects Django from `manage.py`.
+4. Add these environment variables in the Vercel project settings:
+
+   | Variable | Value |
+   |----------|-------|
+   | `SECRET_KEY` | A new random secret key |
+   | `DEBUG` | `False` |
+   | `DATABASE_URL` | The hosted database connection string |
+
+5. Deploy, then create the tables from your own computer by running `python manage.py migrate` and `python manage.py createsuperuser` with `DATABASE_URL` set to the same hosted database.
+
 ## Tech stack
 
 - Python 3
