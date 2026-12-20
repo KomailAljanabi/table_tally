@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile_user.username }} | Table Tally{% endblock title %}
+{% block content %}
+    <div class="page-header">
+        <div>
+            <h1>{{ profile_user.username }}</h1>
+            <span class="badge badge-{{ profile_user.role }}">{{ profile_user.get_role_display }}</span>
+        </div>
+        <div class="actions">
+            {% if user == profile_user %}
+                <a class="button button-secondary" href="/user/edit/">Edit my account</a>
+            {% endif %}
+            {% if user.role == 'planner' or user.role == 'admin' or user.is_superuser %}
+                <a class="button" href="/users/{{ profile_user.id }}/edit/">
+                    {% if user.role == 'admin' or user.is_superuser %}Change role and skill{% else %}Set skill and cheating{% endif %}
+                </a>
+            {% endif %}
+            {% if user.role == 'admin' or user.is_superuser %}
+                {% if user != profile_user %}
+                    {% if user.is_superuser or not profile_user.is_superuser %}
+                        <a class="button button-secondary" href="/users/{{ profile_user.id }}/password/">Change password</a>
+                        {% include 'delete_form.html' with prefix="/users/" obj_id=profile_user.id message="Delete this user? Their scores will be deleted too." label="Delete user" %}
+                    {% endif %}
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <section class="panel">
+        <dl class="details">
+            <dt>Age</dt><dd>{{ profile_user.age|default:"-" }}</dd>
+            <dt>Skill</dt><dd>{{ profile_user.skill|default:"-" }}</dd>
+            <dt>Cheating percentage</dt><dd>{{ profile_user.cheating_percentage }}%</dd>
+            {% if profile_user.description %}<dt>About</dt><dd>{{ profile_user.description }}</dd>{% endif %}
+            {% if user == profile_user or user.role == 'planner' or user.role == 'admin' or user.is_superuser %}
+                <dt>Email</dt><dd>{{ profile_user.email|default:"-" }}</dd>
+            {% endif %}
+        </dl>
+    </section>
+
+    <h2>{{ sessions_title }}</h2>
+    {% if profile_sessions %}
+        <div class="table-wrap">
+            <table>
+                <tr><th>Game</th><th>Date</th><th>Time</th><th>Location</th><th class="num">Players</th><th></th></tr>
+                {% for session in profile_sessions %}
+                    <tr>
+                        <td>{{ session.game.name }}</td>
+                        <td>{{ session.date }}</td>
+                        <td>{{ session.time }}</td>
+                        <td>{{ session.location }}</td>
+                        <td class="num">{{ session.attended_players.count }} / {{ session.game.max_players }}</td>
+                        <td><a href="/sessions/{{ session.id }}/">View</a></td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    {% else %}
+        <p class="empty">No sessions yet for {{ profile_user.username }}.</p>
+    {% endif %}
+
+    {% if profile_user.role != 'planner' %}
+    <h2>Scores</h2>
+    {% if scores %}
+        <div class="table-wrap scorepad">
+            <table>
+                <tr><th>Session</th><th class="num">Points</th><th class="num">Position</th><th class="num">Cheated rounds</th></tr>
+                {% for score in scores %}
+                    <tr>
+                        <td><a href="/sessions/{{ score.session.id }}/">{{ score.session }}</a></td>
+                        <td class="num">{{ score.points }}</td>
+                        <td class="num">{{ score.rank }}</td>
+                        <td class="num">{{ score.cheated_rounds }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    {% else %}
+        <p class="empty">No scores recorded for {{ profile_user.username }} yet.</p>
+    {% endif %}
+    {% endif %}
+{% endblock content %}

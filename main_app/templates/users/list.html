@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Users | Table Tally{% endblock title %}
+{% block content %}
+    <div class="page-header">
+        <h1>Users</h1>
+        {% if user.role == 'admin' or user.is_superuser %}
+            <a class="button" href="/users/create/">Create user</a>
+        {% endif %}
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <tr><th>User</th><th>Role</th><th class="num">Age</th><th>Skill</th><th class="num">Cheating</th><th></th></tr>
+            {% for person in users %}
+                <tr>
+                    <td>{{ person.username }}</td>
+                    <td><span class="badge badge-{{ person.role }}">{{ person.get_role_display }}</span></td>
+                    <td class="num">{{ person.age|default:"-" }}</td>
+                    <td>{{ person.skill|default:"-" }}</td>
+                    <td class="num">{{ person.cheating_percentage }}%</td>
+                    <td><a href="/users/{{ person.id }}/">View</a></td>
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
+{% endblock content %}
