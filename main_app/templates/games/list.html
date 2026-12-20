@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Games | Table Tally{% endblock title %}
+{% block content %}
+    <div class="page-header">
+        <h1>Games</h1>
+        {% if user.role == 'planner' or user.role == 'admin' or user.is_superuser %}
+            <a class="button" href="/games/create/">Add game</a>
+        {% endif %}
+    </div>
+
+    {% if games %}
+        <div class="table-wrap">
+            <table>
+                <tr><th>Name</th><th>Type</th><th class="num">Max players</th><th class="num">Rating</th><th></th></tr>
+                {% for game in games %}
+                    <tr>
+                        <td>{{ game.name }}</td>
+                        <td>{{ game.get_game_type_display }}</td>
+                        <td class="num">{{ game.max_players }}</td>
+                        <td class="num">{{ game.rating }}</td>
+                        <td><a href="/games/{{ game.id }}/">View</a></td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    {% else %}
+        <p class="empty">No games yet.</p>
+    {% endif %}
+{% endblock content %}

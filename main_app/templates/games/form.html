@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}{% if game %}Edit game{% else %}Add game{% endif %} | Table Tally{% endblock title %}
+{% block content %}
+    <div class="page-header">
+        <h1>{% if game %}Edit {{ game.name }}{% else %}Add game{% endif %}</h1>
+    </div>
+    <form method="post" {% if game %}action="/games/{{ game.id }}/" data-method="put"{% endif %} class="panel form-panel">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="actions">
+            <button type="submit">Save game</button>
+            <a href="{% if game %}/games/{{ game.id }}/{% else %}/games/{% endif %}">Cancel</a>
+        </div>
+    </form>
+{% endblock content %}
