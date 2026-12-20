@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Leaderboard | Table Tally{% endblock title %}
+{% block content %}
+    <div class="page-header">
+        <h1>Leaderboard</h1>
+    </div>
+
+    {% if rankings %}
+        <div class="table-wrap scorepad">
+            <table>
+                <tr><th>Rank</th><th>Player</th><th class="num">Total points</th><th class="num">Games played</th><th class="num">Wins</th></tr>
+                {% for row in rankings %}
+                    <tr>
+                        <td><span class="rank rank-{{ row.rank }}">{{ row.rank }}</span></td>
+                        <td><a href="/users/{{ row.user.id }}/">{% include 'partials/player.html' with person=row.user %}</a></td>
+                        <td class="num">{{ row.total_points }}</td>
+                        <td class="num">{{ row.games_played }}</td>
+                        <td class="num">{{ row.wins }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    {% else %}
+        <p class="empty">No scores yet. Rankings appear once a planner records the first score.</p>
+    {% endif %}
+{% endblock content %}

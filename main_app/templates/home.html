@@ -1,4 +1,108 @@
 {% extends 'base.html' %}
+{% block title %}Table Tally | Board game night planner{% endblock title %}
 {% block content %}
-    <h1>Homepage</h1>
-{% endblock %}
+    <section class="hero">
+        <div>
+            <h1>Plan the night. Keep the score.</h1>
+            <p class="lede">Pick a game, invite your group and record who won. Table Tally keeps the leaderboard and a record of anyone caught cheating.</p>
+            <div class="actions">
+                {% if user.is_authenticated %}
+                    <a class="button" href="/dashboard/">Open your dashboard</a>
+                    <a class="button button-secondary" href="/sessions/">Browse sessions</a>
+                {% else %}
+                    <a class="button" href="/signup/">Create an account</a>
+                    <a class="button button-secondary" href="/auth/login/">Log in</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="hero-tally" aria-hidden="true">
+            <span class="tally"></span>
+            <span class="tally"></span>
+            <span class="tally"></span>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Everything for game night</h2>
+        <div class="cards">
+            <article class="card">
+                <h3>Schedule sessions</h3>
+                <p>Planners pick a game, a date, a time and a place for every game night.</p>
+            </article>
+            <article class="card">
+                <h3>Join in one click</h3>
+                <p>Players see what is coming up and join with one click. When a session is full, it says so.</p>
+            </article>
+            <article class="card">
+                <h3>Track every score</h3>
+                <p>Points are recorded for each player, and positions are worked out automatically.</p>
+            </article>
+            <article class="card">
+                <h3>Call out cheating</h3>
+                <p>Planners log cheated rounds and who was involved, and each player's cheating percentage stays visible.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Coming up</h2>
+        {% if upcoming %}
+            <div class="cards">
+                {% for session in upcoming %}
+                    <article class="card card-session">
+                        <p class="card-date">{{ session.date|date:"D j M" }} at {{ session.time|time:"H:i" }}</p>
+                        <h3>{{ session.game.name }}</h3>
+                        <p class="muted">{{ session.attended_players.count }} of {{ session.game.max_players }} seats taken</p>
+                        {% if user.is_authenticated %}
+                            <a href="/sessions/{{ session.id }}/">View session</a>
+                        {% else %}
+                            <a href="/auth/login/">Log in to join</a>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty">No sessions are scheduled yet. Check back soon.</p>
+        {% endif %}
+    </section>
+
+    {% if user.is_authenticated %}
+        <section class="section">
+            <h2>Top of the leaderboard</h2>
+            {% if top_players %}
+                <div class="cards">
+                    {% for row in top_players %}
+                        <article class="card card-player">
+                            <span class="rank rank-{{ row.rank }}">{{ row.rank }}</span>
+                            <a href="/users/{{ row.user.id }}/">{% include 'partials/player.html' with person=row.user %}</a>
+                            <p class="muted">{{ row.total_points }} points from {{ row.games_played }} game{{ row.games_played|pluralize }}</p>
+                        </article>
+                    {% endfor %}
+                </div>
+                <p><a href="/leaderboard/">See the full leaderboard</a></p>
+            {% else %}
+                <p class="empty">No scores yet. Rankings appear once a planner records the first score.</p>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <section class="section">
+        <h2>How it works</h2>
+        <ol class="steps">
+            <li><strong>Sign up.</strong> Create a free account and you are a player straight away.</li>
+            <li><strong>Join a session.</strong> Browse the schedule and take a seat at a game you like.</li>
+            <li><strong>Play.</strong> Show up and play. The planner records the scores afterwards.</li>
+            <li><strong>Climb the board.</strong> Your points add up on the leaderboard.</li>
+        </ol>
+    </section>
+
+    {% if not user.is_authenticated %}
+        <section class="cta-band">
+            <div>
+                <h2>Ready for your next game night?</h2>
+                <p>Create an account and take a seat.</p>
+            </div>
+            <a class="button" href="/signup/">Create an account</a>
+        </section>
+    {% endif %}
+{% endblock content %}

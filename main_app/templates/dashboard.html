@@ -1,4 +1,102 @@
 {% extends 'base.html' %}
+{% block title %}Dashboard | Table Tally{% endblock title %}
 {% block content %}
-    <h1>Welcome {{ user.username }}!</h1>
-{% endblock %}
+    <div class="page-header">
+        <div>
+            <h1>Welcome, {{ user.username }}</h1>
+            <p class="muted">You are signed in as {% if user.role == 'admin' or user.is_superuser %}an admin{% elif user.role == 'planner' %}a planner{% else %}a player{% endif %}.</p>
+        </div>
+        {% if user.role == 'planner' or user.role == 'admin' or user.is_superuser %}
+            <div class="actions">
+                <a class="button" href="/sessions/create/">Create session</a>
+                <a class="button button-secondary" href="/games/create/">Add game</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <h2>Upcoming sessions</h2>
+    {% if upcoming_sessions %}
+        <div class="table-wrap">
+            <table>
+                <tr><th>Game</th><th>Date</th><th>Time</th><th>Location</th><th>Planner</th><th class="num">Players</th><th></th></tr>
+                {% for session in upcoming_sessions %}
+                    <tr>
+                        <td>{{ session.game.name }}</td>
+                        <td>{{ session.date }}</td>
+                        <td>{{ session.time }}</td>
+                        <td>{{ session.location }}</td>
+                        <td>{{ session.planner.username|default:"-" }}</td>
+                        <td class="num">{{ session.attended_players.count }} / {{ session.game.max_players }}</td>
+                        <td><a href="/sessions/{{ session.id }}/">View</a></td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    {% else %}
+        <p class="empty">No upcoming sessions.
+            {% if user.role == 'planner' or user.role == 'admin' or user.is_superuser %}<a href="/sessions/create/">Create one</a>.{% else %}A planner will add one soon.{% endif %}
+        </p>
+    {% endif %}
+
+    {% if user.role == 'planner' or user.role == 'admin' or user.is_superuser %}
+        <h2>Planned sessions</h2>
+        {% if planned_sessions %}
+            <div class="table-wrap">
+                <table>
+                    <tr><th>Game</th><th>Date</th><th>Time</th><th>Location</th><th class="num">Players</th><th></th></tr>
+                    {% for session in planned_sessions %}
+                        <tr>
+                            <td>{{ session.game.name }}</td>
+                            <td>{{ session.date }}</td>
+                            <td>{{ session.time }}</td>
+                            <td>{{ session.location }}</td>
+                            <td class="num">{{ session.attended_players.count }} / {{ session.game.max_players }}</td>
+                            <td><a href="/sessions/{{ session.id }}/">View</a></td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">You haven't planned a session yet. <a href="/sessions/create/">Create your first session</a>.</p>
+        {% endif %}
+    {% else %}
+        <h2>Joined sessions</h2>
+        {% if joined_sessions %}
+            <div class="table-wrap">
+                <table>
+                    <tr><th>Game</th><th>Date</th><th>Time</th><th>Location</th><th></th></tr>
+                    {% for session in joined_sessions %}
+                        <tr>
+                            <td>{{ session.game.name }}</td>
+                            <td>{{ session.date }}</td>
+                            <td>{{ session.time }}</td>
+                            <td>{{ session.location }}</td>
+                            <td><a href="/sessions/{{ session.id }}/">View</a></td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">You haven't joined a session yet. <a href="/sessions/">Find a session to join</a>.</p>
+        {% endif %}
+
+        <h2>My scores</h2>
+        {% if my_scores %}
+            <div class="table-wrap scorepad">
+                <table>
+                    <tr><th>Session</th><th class="num">Points</th><th class="num">Position</th><th class="num">Cheated rounds</th></tr>
+                    {% for score in my_scores %}
+                        <tr>
+                            <td><a href="/sessions/{{ score.session.id }}/">{{ score.session }}</a></td>
+                            <td class="num">{{ score.points }}</td>
+                            <td class="num">{{ score.rank }}</td>
+                            <td class="num">{{ score.cheated_rounds }}</td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">No scores yet. They appear here once a planner records them.</p>
+        {% endif %}
+    {% endif %}
+{% endblock content %}
